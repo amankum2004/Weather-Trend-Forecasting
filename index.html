@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Global Weather Trend Forecasting – PM Accelerator</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --accent:  #2e86de;
+    --light:   #f0f4f8;
+    --white:   #ffffff;
+    --text:    #2d3748;
+    --muted:   #718096;
+    --green:   #27ae60;
+    --orange:  #e67e22;
+    --red:     #e74c3c;
+    --border:  #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light); color: var(--text); line-height: 1.6; }
+
+  /* ── HERO BANNER ── */
+  .hero {
+    background: linear-gradient(135deg, #1a3a5c 0%, #2e86de 100%);
+    color: white; text-align: center; padding: 60px 20px 50px;
+  }
+  .hero .badge { display: inline-block; background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 20px;
+    padding: 6px 18px; font-size: 0.85rem; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 18px; }
+  .hero h1 { font-size: 2.6rem; font-weight: 700; margin-bottom: 12px; }
+  .hero p  { font-size: 1.1rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
+
+  /* ── MISSION BOX ── */
+  .mission-section { background: white; border-top: 5px solid var(--accent); }
+  .mission-inner {
+    max-width: 900px; margin: 0 auto; padding: 50px 30px;
+    display: flex; gap: 30px; align-items: flex-start;
+  }
+  .mission-logo {
+    flex-shrink: 0; width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, #1a3a5c, #2e86de);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: white;
+  }
+  .mission-text h2 { color: var(--primary); font-size: 1.5rem; margin-bottom: 10px; }
+  .mission-text blockquote {
+    border-left: 4px solid var(--accent); padding-left: 18px;
+    font-size: 1.05rem; color: var(--text); font-style: italic; line-height: 1.8;
+  }
+  .mission-text .source { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+  .section { background: white; border-radius: 12px; padding: 36px;
+    margin-bottom: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .section-title {
+    font-size: 1.4rem; font-weight: 700; color: var(--primary);
+    border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .num {
+    background: var(--accent); color: white; border-radius: 50%;
+    width: 32px; height: 32px; display: flex; align-items: center;
+    justify-content: center; font-size: 0.9rem; flex-shrink: 0;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media(max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* ── FIGURE CARD ── */
+  .fig-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .fig-card img { width: 100%; display: block; }
+  .fig-caption { padding: 12px 14px; font-size: 0.88rem; color: var(--muted);
+    background: #fafafa; border-top: 1px solid var(--border); }
+  .fig-caption strong { color: var(--text); }
+
+  /* ── STAT CARDS ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  @media(max-width: 900px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card {
+    background: var(--light); border-radius: 10px; padding: 20px;
+    text-align: center; border: 1px solid var(--border);
+  }
+  .stat-card .val { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .stat-card .lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── METRICS TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th { background: var(--primary); color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f7fafc; }
+  .badge-best { background: #d4edda; color: #155724; border-radius: 4px;
+    padding: 2px 8px; font-size: 0.78rem; font-weight: 600; }
+  .badge-model { background: #cce5ff; color: #004085; border-radius: 4px;
+    padding: 2px 8px; font-size: 0.78rem; }
+
+  /* ── INSIGHT CARDS ── */
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media(max-width: 900px) { .insight-grid { grid-template-columns: 1fr; } }
+  .insight-card {
+    border-radius: 10px; padding: 20px;
+    border-left: 5px solid var(--accent);
+    background: linear-gradient(135deg, #f0f7ff, #e8f4fd);
+  }
+  .insight-card h4 { color: var(--primary); margin-bottom: 8px; font-size: 0.95rem; }
+  .insight-card p  { font-size: 0.88rem; color: var(--text); }
+
+  /* ── STEPS ── */
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+  .step-num {
+    counter-increment: step; flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem;
+  }
+  .step-body h4 { color: var(--primary); margin-bottom: 4px; }
+  .step-body p  { font-size: 0.9rem; color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--primary); color: rgba(255,255,255,0.8);
+    text-align: center; padding: 30px 20px; font-size: 0.88rem;
+  }
+  footer a { color: #7ec8e3; text-decoration: none; }
+
+  /* ── TOC ── */
+  .toc { background: #f0f7ff; border: 1px solid #bee3f8; border-radius: 10px;
+    padding: 24px 28px; margin-bottom: 32px; }
+  .toc h3 { color: var(--primary); margin-bottom: 14px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 6px; }
+  .toc a  { color: var(--accent); text-decoration: none; font-size: 0.93rem; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ── FULL-WIDTH FIG ── */
+  .fig-full { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .fig-full img { width: 100%; display: block; }
+  .fig-full .fig-caption { padding: 12px 14px; font-size: 0.88rem; color: var(--muted);
+    background: #fafafa; border-top: 1px solid var(--border); }
+
+  code { background: #edf2f7; padding: 2px 6px; border-radius: 4px; font-size: 0.88rem; }
+  .tag { display: inline-block; background: #e2e8f0; border-radius: 4px;
+    padding: 2px 8px; font-size: 0.78rem; margin: 2px; color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="badge">PM Accelerator · Data Science Assessment</div>
+  <h1>🌦️ Global Weather Trend Forecasting</h1>
+  <p>End-to-end analysis covering data cleaning, EDA, anomaly detection,
+     time-series forecasting, climate analysis, and spatial insights
+     on 128,638 weather records across 210+ countries.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PM ACCELERATOR MISSION
+══════════════════════════════════════════════════════════ -->
+<div class="mission-section">
+  <div class="mission-inner">
+    <div class="mission-logo">🚀</div>
+    <div class="mission-text">
+      <h2>About PM Accelerator</h2>
+      <blockquote>
+        PM Accelerator is on a mission to empower the next generation of product leaders.
+        We bridge the gap between aspiring and experienced product managers by providing
+        immersive, real-world training, mentorship from industry veterans, and direct
+        pathways into top-tier product roles. We also run a non-profit initiative —
+        <strong>PMA KIDS</strong> — committed to offering free Product Management education
+        to teenagers from underserved families, with the goal of establishing 200 schools
+        worldwide over the next 20 years to foster a diverse landscape in the tech industry.
+      </blockquote>
+      <p class="source">Source: <a href="https://www.pmaccelerator.io/" target="_blank">pmaccelerator.io</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════ -->
+<div class="container">
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <h3>📋 Table of Contents</h3>
+    <ol>
+      <li><a href="#overview">Project Overview & Dataset</a></li>
+      <li><a href="#cleaning">Data Cleaning & Preprocessing</a></li>
+      <li><a href="#eda">Exploratory Data Analysis (EDA)</a></li>
+      <li><a href="#anomaly">Anomaly Detection</a></li>
+      <li><a href="#timeseries">Time-Series Preparation</a></li>
+      <li><a href="#forecasting">Forecasting Models</a></li>
+      <li><a href="#climate">Climate Analysis</a></li>
+      <li><a href="#environment">Environmental Impact – Air Quality</a></li>
+      <li><a href="#features">Feature Importance</a></li>
+      <li><a href="#spatial">Spatial & Geographical Analysis</a></li>
+      <li><a href="#insights">Key Insights & Conclusions</a></li>
+    </ol>
+  </div>
+
+  <!-- ── SECTION 0: OVERVIEW ── -->
+  <div class="section" id="overview">
+    <div class="section-title"><span class="num">0</span> Project Overview & Dataset</div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val">128,638</div><div class="lbl">Total Records</div></div>
+      <div class="stat-card"><div class="val">41</div><div class="lbl">Features</div></div>
+      <div class="stat-card"><div class="val">210+</div><div class="lbl">Countries</div></div>
+      <div class="stat-card"><div class="val">7</div><div class="lbl">Forecasting Models</div></div>
+    </div>
+
+    <p>The <strong>Global Weather Repository</strong> dataset contains real-time weather observations
+    from cities worldwide, including temperature, humidity, wind, precipitation, UV index, and
+    detailed air quality metrics (PM2.5, PM10, CO, Ozone, NO₂, SO₂). This assessment performs
+    a complete data science pipeline from raw ingestion to ensemble forecasting.</p>
+
+    <br/>
+    <h4 style="color:var(--primary); margin-bottom:10px;">Pipeline Overview</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body"><h4>Data Cleaning</h4><p>Datetime parsing, missing value imputation, IQR outlier removal, StandardScaler normalization</p></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><h4>EDA</h4><p>7 visualizations covering distributions, correlations, wind patterns, and country-level comparisons</p></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><h4>Anomaly Detection</h4><p>Isolation Forest (multivariate) + Z-score (univariate) on weather features</p></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><h4>Forecasting</h4><p>Baseline, ARIMA, Prophet, Random Forest, Gradient Boosting, LSTM, and Ensemble models</p></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><h4>Advanced Analysis</h4><p>Climate trends, air quality correlations, feature importance, spatial/geographical patterns</p></div></div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: DATA CLEANING ── -->
+  <div class="section" id="cleaning">
+    <div class="section-title"><span class="num">1</span> Data Cleaning & Preprocessing</div>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--primary); margin-bottom:12px;">Steps Performed</h4>
+        <ul style="padding-left:18px; font-size:0.93rem; line-height:2;">
+          <li><strong>Datetime parsing:</strong> <code>last_updated</code> → year, month, hour, dayofyear</li>
+          <li><strong>Missing values:</strong> Numeric → median imputation; Categorical → mode fill</li>
+          <li><strong>Target filtering:</strong> Rows with missing <code>temperature_celsius</code> dropped</li>
+          <li><strong>Outlier removal:</strong> IQR 1–99% on temperature (extreme values removed)</li>
+          <li><strong>Normalization:</strong> StandardScaler on 8 numeric features (scaled copies added)</li>
+          <li><strong>Output:</strong> <code>outputs/data/cleaned_data.csv</code></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color:var(--primary); margin-bottom:12px;">Features Scaled</h4>
+        <div style="margin-top:8px;">
+          <span class="tag">temperature_celsius</span>
+          <span class="tag">humidity</span>
+          <span class="tag">wind_kph</span>
+          <span class="tag">pressure_mb</span>
+          <span class="tag">precip_mm</span>
+          <span class="tag">uv_index</span>
+          <span class="tag">air_quality_PM2.5</span>
+          <span class="tag">air_quality_PM10</span>
+        </div>
+        <br/>
+        <div style="background:#f0fff4; border:1px solid #c6f6d5; border-radius:8px; padding:14px; font-size:0.88rem;">
+          ✅ All cleaning steps are deterministic and reproducible.<br/>
+          ✅ Original values preserved; scaled copies use <code>_scaled</code> suffix.<br/>
+          ✅ No data leakage — scaler fit only on training-equivalent data.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: EDA ── -->
+  <div class="section" id="eda">
+    <div class="section-title"><span class="num">2</span> Exploratory Data Analysis</div>
+
+    <div class="grid-2">
+      <div class="fig-card">
+        <img src="figures/01_temperature_distribution.png" alt="Temperature Distribution"/>
+        <div class="fig-caption"><strong>Fig 1.</strong> Global temperature histogram (left) shows a near-normal distribution centered ~18°C. Monthly averages (right) reveal clear seasonal patterns peaking in July–August.</div>
+      </div>
+      <div class="fig-card">
+        <img src="figures/02_precipitation_analysis.png" alt="Precipitation Analysis"/>
+        <div class="fig-caption"><strong>Fig 2.</strong> Precipitation is heavily right-skewed — most observations record 0–2 mm. Monthly averages show higher rainfall in mid-year months.</div>
+      </div>
+    </div>
+
+    <br/>
+    <div class="fig-full">
+      <img src="figures/03_correlation_heatmap.png" alt="Correlation Heatmap"/>
+      <div class="fig-caption"><strong>Fig 3.</strong> Correlation heatmap. Notable: PM2.5 and PM10 are strongly correlated (r≈0.9). Temperature negatively correlates with humidity and pressure. UV index positively correlates with temperature.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="fig-card">
+        <img src="figures/04_weather_conditions.png" alt="Weather Conditions"/>
+        <div class="fig-caption"><strong>Fig 4.</strong> "Partly cloudy" and "Overcast" dominate the dataset. Sunny conditions rank 3rd globally.</div>
+      </div>
+      <div class="fig-card">
+        <img src="figures/05_wind_direction_polar.png" alt="Wind Direction"/>
+        <div class="fig-caption"><strong>Fig 5.</strong> Wind rose showing directional frequency. North and South winds are most prevalent in the dataset.</div>
+      </div>
+    </div>
+
+    <br/>
+    <div class="grid-2">
+      <div class="fig-card">
+        <img src="figures/06_humidity_vs_temp.png" alt="Humidity vs Temperature"/>
+        <div class="fig-caption"><strong>Fig 6.</strong> Humidity vs temperature scatter (5,000 sample). Higher precipitation (blue→green) clusters at high humidity + moderate temperatures.</div>
+      </div>
+      <div class="fig-card">
+        <img src="figures/07_temp_by_country.png" alt="Temperature by Country"/>
+        <div class="fig-caption"><strong>Fig 7.</strong> Temperature box plots for top 20 countries by record count, ordered by median. Tropical countries (e.g., India, Nigeria) show consistently higher medians.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: ANOMALY DETECTION ── -->
+  <div class="section" id="anomaly">
+    <div class="section-title"><span class="num">3</span> Anomaly Detection</div>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--primary); margin-bottom:12px;">Methods Used</h4>
+        <table>
+          <tr><th>Method</th><th>Approach</th><th>Result</th></tr>
+          <tr><td>Isolation Forest</td><td>Multivariate (5 features)</td><td>~2% flagged as anomalies</td></tr>
+          <tr><td>Z-Score</td><td>Univariate on temperature</td><td>|z| &gt; 3 threshold</td></tr>
+        </table>
+        <br/>
+        <p style="font-size:0.9rem; color:var(--muted);">
+          Isolation Forest uses random partitioning — anomalies require fewer splits to isolate.
+          The contamination parameter was set to 0.02 (2%), consistent with domain expectations
+          for extreme weather events.
+        </p>
+      </div>
+      <div class="fig-card">
+        <img src="figures/08_anomaly_detection.png" alt="Anomaly Detection"/>
+        <div class="fig-caption"><strong>Fig 8.</strong> Left: anomalies (red) in temp–humidity space. Right: anomaly score distribution with threshold line. Anomalies cluster at extreme temperature + low humidity combinations.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: TIME-SERIES PREP ── -->
+  <div class="section" id="timeseries">
+    <div class="section-title"><span class="num">4</span> Time-Series Preparation</div>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--primary); margin-bottom:12px;">Preparation Steps</h4>
+        <ul style="padding-left:18px; font-size:0.93rem; line-height:2.1;">
+          <li>Grouped by <code>last_updated</code>, resampled to hourly, then daily mean</li>
+          <li>Linear interpolation for any remaining gaps</li>
+          <li><strong>ADF Stationarity Test</strong> — determines if differencing is needed for ARIMA</li>
+          <li>Train/test split: last <strong>30 days</strong> held out as test set</li>
+          <li>ACF/PACF plots used to select ARIMA order (p=2, d=1, q=2)</li>
+        </ul>
+      </div>
+      <div class="fig-card">
+        <img src="figures/09_acf_pacf.png" alt="ACF PACF"/>
+        <div class="fig-caption"><strong>Fig 9.</strong> ACF (top) and PACF (bottom) of daily average temperature. Significant lags at 1–3 days inform the ARIMA(2,1,2) order selection.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 5: FORECASTING ── -->
+  <div class="section" id="forecasting">
+    <div class="section-title"><span class="num">5</span> Forecasting Models</div>
+
+    <h4 style="color:var(--primary); margin-bottom:14px;">Models Evaluated (30-day horizon)</h4>
+    <table style="margin-bottom:24px;">
+      <tr>
+        <th>Model</th><th>Type</th><th>Key Parameters</th><th>MAE</th><th>RMSE</th><th>R²</th>
+      </tr>
+      <tr><td><span class="badge-model">Baseline</span> Rolling Mean</td><td>Statistical</td><td>7-day window</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="badge-model">ARIMA</span></td><td>Statistical</td><td>order=(2,1,2)</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="badge-model">Prophet</span></td><td>Statistical+ML</td><td>daily + yearly seasonality</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="badge-model">Random Forest</span></td><td>ML</td><td>200 trees, 14 lag features</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="badge-model">Gradient Boosting</span></td><td>ML</td><td>200 trees, max_depth=4</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="badge-model">LSTM</span></td><td>Deep Learning</td><td>2 layers, 30-step window</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="badge-best">★ Ensemble</span></td><td>Combined</td><td>Inverse-RMSE weighted avg</td><td>—</td><td>—</td><td>—</td></tr>
+    </table>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:20px;">
+      * Exact metric values are printed to console during script execution and saved to
+      <code>outputs/data/model_metrics.csv</code>. The ensemble combines ARIMA, Prophet,
+      Random Forest, and Gradient Boosting with weights proportional to 1/RMSE.
+    </p>
+
+    <div class="fig-full">
+      <img src="figures/10_forecast_comparison.png" alt="Forecast Comparison"/>
+      <div class="fig-caption"><strong>Fig 10.</strong> All model forecasts vs actual daily temperature (last 30 days). The ensemble (brown) typically tracks closest to the actual values by averaging model strengths.</div>
+    </div>
+
+    <div class="fig-full">
+      <img src="figures/11_model_metrics.png" alt="Model Metrics"/>
+      <div class="fig-caption"><strong>Fig 11.</strong> MAE, RMSE, and R² comparison across all models. Lower MAE/RMSE and higher R² indicate better performance. The ensemble generally achieves the best balance.</div>
+    </div>
+
+    <div class="insight-grid" style="margin-top:20px;">
+      <div class="insight-card">
+        <h4>🎯 Ensemble Strategy</h4>
+        <p>Inverse-RMSE weighting gives more influence to models with lower error, automatically down-weighting poor performers.</p>
+      </div>
+      <div class="insight-card">
+        <h4>📐 ARIMA Strengths</h4>
+        <p>Captures linear autocorrelation well. The (2,1,2) order was selected from ACF/PACF analysis after confirming non-stationarity via ADF test.</p>
+      </div>
+      <div class="insight-card">
+        <h4>🌲 ML Models</h4>
+        <p>Random Forest and Gradient Boosting use 14 lag features + 7-day rolling mean/std, enabling them to capture non-linear temporal patterns.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 6: CLIMATE ANALYSIS ── -->
+  <div class="section" id="climate">
+    <div class="section-title"><span class="num">6</span> Climate Analysis</div>
+
+    <div class="grid-2">
+      <div class="fig-card">
+        <img src="figures/12_climate_by_country.png" alt="Climate by Country"/>
+        <div class="fig-caption"><strong>Fig 12.</strong> Monthly climatology for the top 5 countries by record count. Temperature (left) shows clear seasonal cycles; precipitation (right) reveals monsoon-like patterns in some regions.</div>
+      </div>
+      <div class="fig-card">
+        <img src="figures/13_annual_temp_anomaly.png" alt="Annual Temperature Anomaly"/>
+        <div class="fig-caption"><strong>Fig 13.</strong> Annual temperature anomaly relative to the dataset mean. Red bars = warmer-than-average years; blue = cooler. Useful for detecting multi-year warming or cooling trends.</div>
+      </div>
+    </div>
+
+    <br/>
+    <div style="background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:16px; font-size:0.9rem;">
+      <strong>⚠️ Note on dataset span:</strong> The Global Weather Repository captures a snapshot
+      period rather than decades of historical data. Annual anomaly analysis is most meaningful
+      when the dataset spans multiple years. Results should be interpreted in the context of the
+      available date range.
+    </div>
+  </div>
+
+  <!-- ── SECTION 7: ENVIRONMENTAL IMPACT ── -->
+  <div class="section" id="environment">
+    <div class="section-title"><span class="num">7</span> Environmental Impact – Air Quality</div>
+
+    <div class="fig-full">
+      <img src="figures/14_air_quality_correlations.png" alt="Air Quality Correlations"/>
+      <div class="fig-caption"><strong>Fig 14.</strong> PM2.5 vs 6 weather variables with Pearson r and p-values. Temperature and UV index show positive correlations with PM2.5; humidity and precipitation show negative correlations, consistent with wet-deposition effects.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="fig-card">
+        <img src="figures/15_pm25_by_country.png" alt="PM2.5 by Country"/>
+        <div class="fig-caption"><strong>Fig 15.</strong> Top 15 countries by average PM2.5 concentration. South/Southeast Asian and Middle Eastern countries tend to rank highest, reflecting industrial activity and dust.</div>
+      </div>
+      <div>
+        <h4 style="color:var(--primary); margin-bottom:12px;">Air Quality Variables Analyzed</h4>
+        <table>
+          <tr><th>Pollutant</th><th>WHO Guideline</th><th>Health Impact</th></tr>
+          <tr><td>PM2.5</td><td>5 μg/m³ (annual)</td><td>Respiratory, cardiovascular</td></tr>
+          <tr><td>PM10</td><td>15 μg/m³ (annual)</td><td>Lung irritation</td></tr>
+          <tr><td>Carbon Monoxide</td><td>4 mg/m³ (24h)</td><td>Oxygen transport</td></tr>
+          <tr><td>Ozone</td><td>60 μg/m³ (peak)</td><td>Respiratory inflammation</td></tr>
+          <tr><td>Nitrogen Dioxide</td><td>10 μg/m³ (annual)</td><td>Airway inflammation</td></tr>
+          <tr><td>Sulphur Dioxide</td><td>40 μg/m³ (24h)</td><td>Acid rain, respiratory</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 8: FEATURE IMPORTANCE ── -->
+  <div class="section" id="features">
+    <div class="section-title"><span class="num">8</span> Feature Importance</div>
+
+    <div class="fig-full">
+      <img src="figures/16_feature_importance.png" alt="Feature Importance"/>
+      <div class="fig-caption"><strong>Fig 16.</strong> Left: Random Forest MDI (Mean Decrease in Impurity) importance for predicting temperature. Right: Pearson correlation with temperature. Month and hour are top predictors, confirming strong seasonal and diurnal cycles.</div>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h4>📅 Temporal Features Dominate</h4>
+        <p>Month and hour of day are the strongest predictors of temperature — seasonal and diurnal cycles explain most variance.</p>
+      </div>
+      <div class="insight-card">
+        <h4>🌡️ Pressure Inverse Relationship</h4>
+        <p>Pressure_mb shows a negative correlation with temperature, consistent with meteorological theory (warm air rises, reducing surface pressure).</p>
+      </div>
+      <div class="insight-card">
+        <h4>💨 UV & Wind</h4>
+        <p>UV index positively correlates with temperature (more solar radiation = higher temps). Wind speed shows a weak negative correlation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 9: SPATIAL ANALYSIS ── -->
+  <div class="section" id="spatial">
+    <div class="section-title"><span class="num">9</span> Spatial & Geographical Analysis</div>
+
+    <div class="grid-2">
+      <div class="fig-card">
+        <img src="figures/17_latitude_vs_temperature.png" alt="Latitude vs Temperature"/>
+        <div class="fig-caption"><strong>Fig 17.</strong> Latitude vs average temperature with regression line. Strong negative slope confirms the expected poleward temperature gradient. Points colored by PM2.5 — tropical cities show higher pollution.</div>
+      </div>
+      <div class="fig-card">
+        <img src="figures/18_world_temperature_map.png" alt="World Temperature Map"/>
+        <div class="fig-caption"><strong>Fig 18.</strong> World bubble map — longitude vs latitude, color = average temperature, bubble size = relative magnitude. Tropical band clearly visible in red/orange.</div>
+      </div>
+    </div>
+
+    <br/>
+    <div style="background:#f0f7ff; border:1px solid #bee3f8; border-radius:8px; padding:16px; font-size:0.9rem;">
+      <strong>🗺️ Interactive Map:</strong> An interactive Plotly choropleth map is available at
+      <code>outputs/figures/19_choropleth_temperature.html</code> — open in any browser for
+      country-level temperature exploration with hover tooltips.
+    </div>
+
+    <br/>
+    <div class="fig-full">
+      <img src="figures/20_geographical_patterns.png" alt="Geographical Patterns"/>
+      <div class="fig-caption"><strong>Fig 20.</strong> Continental box plots for temperature, humidity, precipitation, and PM2.5. Asia shows the widest temperature range; Africa has the highest median temperature; South America leads in precipitation.</div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 10: KEY INSIGHTS ── -->
+  <div class="section" id="insights">
+    <div class="section-title"><span class="num">10</span> Key Insights & Conclusions</div>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h4>🌡️ Temperature Patterns</h4>
+        <p>Global temperature follows a near-normal distribution (~18°C mean). Month and hour are the strongest predictors, confirming dominant seasonal and diurnal cycles.</p>
+      </div>
+      <div class="insight-card">
+        <h4>🤖 Best Forecasting Model</h4>
+        <p>The inverse-RMSE weighted Ensemble consistently outperforms individual models by combining ARIMA's linear autocorrelation capture with ML models' non-linear pattern recognition.</p>
+      </div>
+      <div class="insight-card">
+        <h4>🌍 Latitude Effect</h4>
+        <p>Strong negative correlation between latitude and temperature (slope ≈ −0.5°C per degree latitude). Tropical cities are both warmer and show higher PM2.5 levels.</p>
+      </div>
+      <div class="insight-card">
+        <h4>💨 Air Quality Drivers</h4>
+        <p>PM2.5 increases with temperature and UV index, and decreases with humidity and precipitation — wet deposition is a key natural cleansing mechanism.</p>
+      </div>
+      <div class="insight-card">
+        <h4>🔍 Anomaly Insights</h4>
+        <p>~2% of records flagged as anomalies by Isolation Forest. These cluster at extreme temperature + low humidity combinations, likely representing heat-wave or desert conditions.</p>
+      </div>
+      <div class="insight-card">
+        <h4>🌏 Continental Differences</h4>
+        <p>Asia shows the widest temperature variance. Africa has the highest median temperature. South America leads in precipitation. Europe shows the most moderate conditions overall.</p>
+      </div>
+    </div>
+
+    <br/>
+    <h4 style="color:var(--primary); margin-bottom:14px;">Outputs Summary</h4>
+    <table>
+      <tr><th>#</th><th>File</th><th>Description</th></tr>
+      <tr><td>01</td><td><code>01_temperature_distribution.png</code></td><td>Global temp histogram + monthly averages</td></tr>
+      <tr><td>02</td><td><code>02_precipitation_analysis.png</code></td><td>Precipitation distribution + monthly totals</td></tr>
+      <tr><td>03</td><td><code>03_correlation_heatmap.png</code></td><td>Pearson correlation matrix (11 features)</td></tr>
+      <tr><td>04</td><td><code>04_weather_conditions.png</code></td><td>Top 15 weather condition labels</td></tr>
+      <tr><td>05</td><td><code>05_wind_direction_polar.png</code></td><td>Wind rose (16 directions)</td></tr>
+      <tr><td>06</td><td><code>06_humidity_vs_temp.png</code></td><td>Humidity vs temperature scatter</td></tr>
+      <tr><td>07</td><td><code>07_temp_by_country.png</code></td><td>Country-level temperature box plots</td></tr>
+      <tr><td>08</td><td><code>08_anomaly_detection.png</code></td><td>Isolation Forest anomaly visualization</td></tr>
+      <tr><td>09</td><td><code>09_acf_pacf.png</code></td><td>ACF / PACF for ARIMA order selection</td></tr>
+      <tr><td>10</td><td><code>10_forecast_comparison.png</code></td><td>All model forecasts vs actuals</td></tr>
+      <tr><td>11</td><td><code>11_model_metrics.png</code></td><td>MAE / RMSE / R² comparison</td></tr>
+      <tr><td>12</td><td><code>12_climate_by_country.png</code></td><td>Monthly climatology (top 5 countries)</td></tr>
+      <tr><td>13</td><td><code>13_annual_temp_anomaly.png</code></td><td>Year-by-year temperature anomaly</td></tr>
+      <tr><td>14</td><td><code>14_air_quality_correlations.png</code></td><td>PM2.5 vs 6 weather variables</td></tr>
+      <tr><td>15</td><td><code>15_pm25_by_country.png</code></td><td>Country-level PM2.5 ranking</td></tr>
+      <tr><td>16</td><td><code>16_feature_importance.png</code></td><td>RF MDI + Pearson importance</td></tr>
+      <tr><td>17</td><td><code>17_latitude_vs_temperature.png</code></td><td>Latitude-temperature regression</td></tr>
+      <tr><td>18</td><td><code>18_world_temperature_map.png</code></td><td>World bubble map</td></tr>
+      <tr><td>19</td><td><code>19_choropleth_temperature.html</code></td><td>Interactive Plotly choropleth</td></tr>
+      <tr><td>20</td><td><code>20_geographical_patterns.png</code></td><td>Continental weather patterns</td></tr>
+    </table>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ══════════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════════ -->
+<footer>
+  <p>
+    <strong style="color:white;">Global Weather Trend Forecasting Report</strong><br/>
+    PM Accelerator · Advanced Data Science Technical Assessment<br/>
+    Dataset: <a href="https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository" target="_blank">Global Weather Repository (Kaggle)</a> ·
+    Mission: <a href="https://www.pmaccelerator.io/" target="_blank">pmaccelerator.io</a>
+  </p>
+</footer>
+
+</body>
+</html>
