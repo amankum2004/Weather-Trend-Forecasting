@@ -73,7 +73,7 @@ weather-forecasting-assessment/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/weather-forecasting-assessment.git
+git clone https://github.com/amankum2004/Weather-Trend-Forecasting.git
 cd weather-forecasting-assessment
 ```
 
@@ -98,7 +98,7 @@ python weather_analysis.py
 All figures → `outputs/figures/` · Data artifacts → `outputs/data/`
 
 ### 5. View the report
-Open `index.html` in any browser, or visit your GitHub Pages URL once deployed.
+Open `index.html` in any browser, or visit GitHub Pages URL once deployed.
 
 ---
 
